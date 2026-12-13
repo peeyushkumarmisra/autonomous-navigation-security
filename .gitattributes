@@ -1,0 +1,27 @@
+# =====================================================================
+# .gitattributes: line endings between Windows and Linux
+# =====================================================================
+# BIG PICTURE
+#   Windows ends lines with CRLF; Linux, where the code runs, uses LF.
+#   A CRLF inside a shell script or launch file can make it fail with
+#   confusing errors. This file tells Git to store and check out every
+#   text file with LF on every machine, so Windows and the container
+#   always agree.
+#
+# WHAT IT DOES NOT DO
+#   It does not change files already open in your editor. VS Code
+#   handles that through .vscode/settings.json ("files.eol").
+# =====================================================================
+
+# Every text file: LF line endings.
+* text=auto eol=lf
+
+# Binary files: never touch them (images, saved models).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pt binary
+*.pth binary
+*.pkl binary
+*.joblib binary

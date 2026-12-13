@@ -1,0 +1,16 @@
+# =====================================================================
+# .gitignore: what Git must NOT upload to GitHub
+# =====================================================================
+
+MODELS/*
+!MODELS/.gitkeep
+PLOTS/*
+!PLOTS/.gitkeep
+RESULTS/*
+!RESULTS/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+ws/build/
+ws/install/
+ws/log/
