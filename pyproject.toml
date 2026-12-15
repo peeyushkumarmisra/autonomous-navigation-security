@@ -1,0 +1,36 @@
+# pyproject.toml: settings for Black, Ruff and pytest. Python packages live in requirements.txt.
+# --- Baseline ---
+[tool.black] # :ST:
+line-length = 99 # :ST:
+target-version = ["py312"] # :ST:
+# compact: Black joins short collections onto one line even with a trailing comma
+skip-magic-trailing-comma = true # :ST:
+# Project A is frozen: Black never touches it, not even on save
+force-exclude = '^/(core|inspection)/|^/(conftest|run_inspect|test_run_inspect)\.py$' # :SP:
+
+[tool.ruff] # :ST:
+line-length = 99 # :ST:
+target-version = "py312" # :ST:
+# same freeze for Ruff, plus the notebook
+extend-exclude = [ # :SP:
+    "core/**", "inspection/**", # :SP:
+    "./conftest.py", "./run_inspect.py", "./test_run_inspect.py", "./data_eda.ipynb" # :SP:
+] # :SP:
+force-exclude = true # :SP:
+
+[tool.ruff.lint] # :ST:
+# PLR2004 flags raw numbers in comparisons, backing the "no hard-coded numbers" rule
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "PLR2004"] # :ST:
+
+[tool.ruff.lint.isort] # :ST:
+# matches Black's compact mode when sorting imports
+split-on-trailing-comma = false # :ST:
+
+[tool.pytest.ini_options] # :ST:
+# each test sits next to the file it tests (the template's default is "tests")
+testpaths = ["core", "inspection", "navigate", "test_run_inspect.py"] # :SP:
+# tag GPU-only tests with @pytest.mark.gpu; CI on GitHub has no GPU and skips them
+markers = ["gpu: needs the GTX 1650"] # :ST:
+# --- Project additions ---
+# lets tests "import core" and "import inspection" from the project root
+pythonpath = ["."] # :SP:

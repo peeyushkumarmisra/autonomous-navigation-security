@@ -1,0 +1,30 @@
+# params.yaml: every number the code uses. Code reads names from here, never raw numbers.
+# --- Baseline ---
+# safe to change: gains, thresholds, rates
+tunable: # :ST:
+    # --- Project B: maps (navigate/maps/) ---
+    maps:
+        # rooms: open halls, as in the legacy maze. corridors: paths one cell wide, harder to plan on
+        styles: [rooms, corridors]
+        sizes: [10, 15, 20] # cells per side
+        seeds: [0, 1, 2, 3, 4] # one map per style, size and seed
+        open_fraction: 0.59375 # share of inner cells that are floor; 38 of 64 in the legacy maze
+        # two machines per class, all with clean images the models never trained on, so Project C
+        # can inspect them. DRN-A is a whole unseen unit: only two drone units have enough images
+        roster:
+            [AGV-E, AGV-G, ARM-M, ARM-O, CNC-F, CNC-M, DRN-A, DRN-D, PLC-E, PLC-F]
+# do not touch: physical constants, link lengths, sensor specs
+fixed: # :ST:
+    # --- Project B: maps (navigate/maps/) ---
+    maps:
+        cell_size_m: 1.0 # one grid cell in Gazebo
+        resolution_m: 0.05 # one image pixel, Nav2's usual value
+        wall_pixel: 0 # black
+        free_pixel: 254 # near white, what Nav2's own map saver writes
+        occupied_thresh: 0.65 # Nav2: at least this dark is a wall
+        free_thresh: 0.25 # Nav2: at most this dark is floor
+        preview_dpi: 130
+        preview_inches: 2.4 # per map in PLOTS/b1_maps.png
+        preview_line_pt: 0.3
+# --- Project additions ---
+# Project A is frozen and keeps its numbers in core/config.py and inspection/settings.py.

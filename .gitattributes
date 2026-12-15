@@ -1,27 +1,30 @@
-# =====================================================================
-# .gitattributes: line endings between Windows and Linux
-# =====================================================================
-# BIG PICTURE
-#   Windows ends lines with CRLF; Linux, where the code runs, uses LF.
-#   A CRLF inside a shell script or launch file can make it fail with
-#   confusing errors. This file tells Git to store and check out every
-#   text file with LF on every machine, so Windows and the container
-#   always agree.
-#
-# WHAT IT DOES NOT DO
-#   It does not change files already open in your editor. VS Code
-#   handles that through .vscode/settings.json ("files.eol").
-# =====================================================================
+# .gitattributes: LF line endings, binary files, and big files through Git LFS.
 
-# Every text file: LF line endings.
+# --- Baseline ---
+# :ST: text files are stored and checked out with LF, even from Windows
 * text=auto eol=lf
 
-# Binary files: never touch them (images, saved models).
+# :ST: Windows-only scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# :ST: binary files: never diff or merge
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.gif binary
-*.pt binary
-*.pth binary
-*.pkl binary
-*.joblib binary
+*.pdf binary
+
+# :ST: meshes and model weights go through Git LFS, so the repo stays light
+*.stl filter=lfs diff=lfs merge=lfs -text
+*.STL filter=lfs diff=lfs merge=lfs -text
+*.dae filter=lfs diff=lfs merge=lfs -text
+*.obj filter=lfs diff=lfs merge=lfs -text
+*.pt filter=lfs diff=lfs merge=lfs -text
+*.pth filter=lfs diff=lfs merge=lfs -text
+*.onnx filter=lfs diff=lfs merge=lfs -text
+*.ckpt filter=lfs diff=lfs merge=lfs -text
+*.safetensors filter=lfs diff=lfs merge=lfs -text
+
+# --- Project additions ---

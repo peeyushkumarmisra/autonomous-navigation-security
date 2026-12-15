@@ -1,18 +1,10 @@
-# =====================================================================
-# .dockerignore: what Docker must NOT send when building the image
-# =====================================================================
-# BIG PICTURE
-#   "docker compose build" first sends this folder (the "build
-#   context") to Docker. The Dockerfile only copies requirements.txt,
-#   so everything else is ignored. Builds start faster, and data or
-#   trained models can never get baked into the image by mistake.
-#
-# WHAT IT DOES NOT DO
-#   It does not hide your code from the container. Code reaches the
-#   container through the volume in compose.yaml, not the image.
-# =====================================================================
+# .dockerignore: sends nothing to the image build except the files the Dockerfile copies.
 
-# Ignore everything...
+# --- Baseline ---
+# :ST: ignore everything (Git, caches, build output, datasets, secrets, private notes)
 *
-# ...except the one file the Dockerfile copies.
+
+# :ST: then allow back only what the Dockerfile COPYs
 !requirements.txt
+
+# --- Project additions ---

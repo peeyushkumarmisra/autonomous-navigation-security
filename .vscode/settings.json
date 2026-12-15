@@ -1,32 +1,47 @@
-// =====================================================================
-// .vscode/settings.json: editor rules for this project only
-// =====================================================================
-// BIG PICTURE
-//   You type the code on Windows in VS Code. These settings make the
-//   editor apply the project's style for you: 4-space indents, a
-//   guide line at column 75, and Linux line endings.
-//
-// WHAT IT DOES NOT DO
-//   It changes only VS Code's behaviour. It has no effect on how the
-//   code runs inside the container.
-// =====================================================================
+// settings.json: editor behaviour for this project: format on save, rulers, formatters, linters.
 {
-    // 4 spaces per indent level, never a tab character.
-    "editor.tabSize": 4,
-    "editor.insertSpaces": true,
-    // Never guess indentation from an open file; always use 4.
-    "editor.detectIndentation": false,
-    // A vertical guide line at column 75: keep code to its left.
-    "editor.rulers": [75],
-    // New files get Linux line endings (LF), matching .gitattributes.
-    "files.eol": "\n",
-    // Strip stray spaces at line ends and end every file with a
-    // newline, so Git diffs show only real changes.
-    "files.trimTrailingWhitespace": true,
-    "files.insertFinalNewline": true,
-    // VS Code indents YAML with 2 spaces by default. Force 4 so
-    // compose.yaml and the ROS configs match the rest of the project.
-    "[yaml]": {
-        "editor.tabSize": 4
-    }
+    // --- Baseline ---
+    "editor.formatOnSave": true, // :ST:
+    "editor.insertSpaces": true, // :ST:
+    "editor.tabSize": 4, // :ST:
+    "editor.detectIndentation": false, // :ST:
+    "files.eol": "\n", // :ST:
+    "files.insertFinalNewline": true, // :ST:
+    "files.trimTrailingWhitespace": true, // :ST:
+    // keep ROS build output out of search and the file watcher
+    "search.exclude": { "build": true, "install": true, "log": true }, // :ST:
+    "files.watcherExclude": { // :ST:
+        "**/build/**": true, // :ST:
+        "**/install/**": true, // :ST:
+        "**/log/**": true // :ST:
+    }, // :ST:
+    "[python]": { // :ST:
+        "editor.defaultFormatter": "ms-python.black-formatter", // :ST:
+        "editor.rulers": [99] // :ST:
+    }, // :ST:
+    "[cpp]": { "editor.defaultFormatter": "ms-vscode.cpptools", "editor.rulers": [100] }, // :ST:
+    "[rust]": { "editor.rulers": [100] }, // :ST:
+    // use the pinned versions from requirements.txt, not the extensions' bundled copies
+    "black-formatter.importStrategy": "fromEnvironment", // :ST:
+    "ruff.importStrategy": "fromEnvironment", // :ST:
+    // let Python autocomplete see rclpy and the other ROS 2 modules
+    "python.analysis.extraPaths": ["/opt/ros/jazzy/lib/python3.12/site-packages"], // :ST:
+    // C++: format with .clang-format, lint with .clang-tidy, find ROS 2 headers
+    "C_Cpp.formatting": "clangFormat", // :ST:
+    "C_Cpp.clang_format_style": "file", // :ST:
+    "C_Cpp.clang_format_path": "/usr/bin/clang-format", // :ST:
+    "C_Cpp.codeAnalysis.clangTidy.enabled": true, // :ST:
+    "C_Cpp.codeAnalysis.clangTidy.path": "/usr/bin/clang-tidy", // :ST:
+    "C_Cpp.default.cppStandard": "c++17", // :ST:
+    "C_Cpp.default.includePath": ["${workspaceFolder}/**", "/opt/ros/jazzy/include/**"], // :ST:
+    // --- Project additions ---
+    // Project A is frozen: these open read-only, so a save can never change them
+    "files.readonlyInclude": { // :SP:
+        "core/**": true, // :SP:
+        "inspection/**": true, // :SP:
+        "conftest.py": true, // :SP:
+        "run_inspect.py": true, // :SP:
+        "test_run_inspect.py": true, // :SP:
+        "data_eda.ipynb": true // :SP:
+    } // :SP:
 }

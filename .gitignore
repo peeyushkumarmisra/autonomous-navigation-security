@@ -1,16 +1,58 @@
-# =====================================================================
-# .gitignore: what Git must NOT upload to GitHub
-# =====================================================================
+# .gitignore: keeps build output, caches, data, secrets and private notes out of Git.
 
-MODELS/*
-!MODELS/.gitkeep
-PLOTS/*
-!PLOTS/.gitkeep
-RESULTS/*
-!RESULTS/.gitkeep
+# --- Baseline ---
+# :ST: ROS 2 / colcon build output
+build/
+install/
+log/
+
+# :ST: Python caches and virtual envs
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
 .pytest_cache/
-ws/build/
-ws/install/
-ws/log/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# :ST: C++ and Rust build output outside colcon
+cmake-build-*/
+target/
+
+# :ST: data and training output: too big for Git
+datasets/
+rosbags/
+checkpoints/
+runs/
+wandb/
+
+# :ST: secrets
+.env
+.env.*
+
+# :ST: private notes: step log, never pushed
+.private/
+
+# :ST: coding agents: personal settings stay on this machine
+.claude/settings.local.json
+CLAUDE.local.md
+
+# :ST: OS and editor junk
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+*.swp
+
+# --- Project additions ---
+
+# :SP: raw data stays on this computer; DATA is dataset/ as the container sees it
+/dataset/
+/DATA
+
+# :SP: models, charts and reports: run_inspect.py rebuilds them
+/MODELS/
+/PLOTS/
+/RESULTS/
+
+# :SP: maps: python3 -m navigate.maps.build rebuilds them from their seeds
+/MAPS/

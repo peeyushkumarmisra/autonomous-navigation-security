@@ -1,21 +1,32 @@
-# =====================================================================
-# requirements.txt: Python libraries for the whole project
-# =====================================================================
-
-numpy==1.26.4
-pandas==2.2.3
-scipy==1.14.1
-scikit-learn==1.5.2
-scikit-image==0.24.0
-opencv-python-headless==4.10.0.84
-imageio==2.36.0
-joblib==1.4.2
-matplotlib==3.9.2
-plotly==5.24.1
-kaleido==0.2.1 # lets plotly also save a still PNG, so GitHub can show them
-ipykernel==6.29.5
-nbformat==5.10.4
-tqdm==4.67.1
-PyYAML==6.0.2
-streamlit==1.40.1
-pytest==8.3.3
+# requirements.txt: exact Python package pins, installed into the image by the Dockerfile.
+# --- Baseline ---
+# same versions as .pre-commit-config.yaml, so VS Code and the commit hook agree
+black==26.12.0 # :ST:
+ruff==0.17.7 # :ST:
+pre-commit==4.7.0 # :ST:
+# "tldr <command>" shows short, example-first help for any Linux command
+tldr==3.4.4 # :ST:
+# --- Project additions ---
+# data and telemetry models (core/, inspection/telemetry/)
+# NumPy stays on 1.26: ROS 2 Jazzy's own packages are built against it
+numpy==1.26.4 # :SP:
+pandas==2.2.3 # :SP:
+scipy==1.14.1 # :SP:
+scikit-learn==1.5.2 # :SP:
+joblib==1.4.2 # :SP:
+# image features (inspection/vision/); headless: no window libraries needed
+scikit-image==0.24.0 # :SP:
+opencv-python-headless==4.10.0.84 # :SP:
+imageio==2.36.0 # :SP:
+# encoder and DEC on the GTX 1650; the wheel brings its own CUDA 12.6
+--extra-index-url https://download.pytorch.org/whl/cu126 # :SP:
+torch==2.8.0+cu126 # :SP:
+# charts in PLOTS/
+matplotlib==3.9.2 # :SP:
+# data_eda.ipynb only: interactive charts, their PNG copies, the notebook kernel
+plotly==5.24.1 # :SP:
+kaleido==0.2.1 # :SP:
+nbformat==5.10.4 # :SP:
+ipykernel==6.29.5 # :SP:
+# the 198 Project A tests ran on this version
+pytest==8.3.3 # :SP:
