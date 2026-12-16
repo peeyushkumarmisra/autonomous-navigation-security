@@ -21,11 +21,11 @@ from sensor_msgs.msg import Image
 from visualization_msgs.msg import Marker, MarkerArray
 
 from core.config import RESULTS_DIR
-from inspection.verdict import Inspector
 from navigate.maps.grid_map import Asset
 from navigate.maps.mapfile import cell_to_xy, load_map
 from navigate.params import load_map_params
 from patrol_interfaces.srv import Inspect
+from patrol_showcase.startup import load_inspector, read_images
 from patrol_showcase.visit import ATTACKS, Archive, VisitSettings, judge, tamper
 
 LOG_FILE = RESULTS_DIR / "c4_patrol.csv"
@@ -82,11 +82,11 @@ class InspectNode(Node):
         Purpose:    Loads everything first, so an answer takes a fraction of a second.
         Input:      ROS parameters map_file and the fields of VisitSettings.
         Output:     None.
-        Complexity: O(images) time.
+        Complexity: O(images) time, seconds; minutes when the pictures are new.
         Hazards:    FileNotFoundError without the dataset or without MODELS/.
         """
         super().__init__("inspect_node")
-        self.get_logger().info("loading detectors and test data, this can take a minute")
+        self.get_logger().info("loading detectors and test data, the first time takes minutes")
         # patrol.launch.py hands over the numbers from params.yaml
         settings = {
             field.name: self.declare_parameter(field.name, PARAMETER_TYPES[field.type]).value
@@ -94,7 +94,9 @@ class InspectNode(Node):
         }
         self.settings = VisitSettings(**settings)
         self.rng = np.random.default_rng(self.settings.seed)
-        self.inspector, self.archive = Inspector.load(), Archive("test", self.settings)
+        records = read_images()
+        self.inspector = load_inspector(records)
+        self.archive = Archive("test", self.settings, records)
 
         map_file = self.declare_parameter("map_file", Parameter.Type.STRING).value
         grid, cell_size_m = load_map(Path(map_file)), load_map_params().cell_size_m

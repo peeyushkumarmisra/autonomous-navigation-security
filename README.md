@@ -85,5 +85,8 @@ You need Docker Desktop, VS Code with the Dev Containers extension, and an NVIDI
    `map:=corridors_20_s0` picks another map, `gui:=false` runs without windows, and the other
    attacks are `wheel_drift`, `wheel_freeze` and `gyro_freeze`.
 
+   An attack begins 90 seconds after the robot's first move. The first start reads every picture and
+   can take minutes; later starts take seconds. Press `Ctrl+C` when the patrol is done.
+
 Inside the container, `dataset/` also appears as a read-only folder named `DATA`, which is the name
 the code looks for.

@@ -88,7 +88,7 @@ tunable: # :ST:
         retry_s: 1.0 # pause between two looks whether Nav2 is ready
     # --- Project C: faked wheels and gyro, and the monitor (src/patrol_drive/) ---
     trickster:
-        starts_after_s: 90.0 # honest until then, long enough for the first machines
+        starts_after_s: 90.0 # honest for so long after the robot's first move
         wheel_growth: 0.005 # a wheel drift grows by this much every second, m/s per s
         gyro_growth: 0.01 # a gyro drift, rad/s per s
     monitor:

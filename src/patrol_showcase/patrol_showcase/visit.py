@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from core import schema, splits
-from core.schema import SENSORS, UnitId
+from core.schema import SENSORS, ImageRecord, UnitId
 from inspection.attack import telemetry as telemetry_attacks
 from inspection.attack import vision as camera_attacks
 from inspection.settings import CAMERA_ATTACKS, TELEMETRY_ATTACKS
@@ -78,18 +78,20 @@ class Archive:
     machines in Gazebo are only coloured boxes.
     """
 
-    def __init__(self, part: str, settings: VisitSettings) -> None:
+    def __init__(
+        self, part: str, settings: VisitSettings, records: tuple[ImageRecord, ...]
+    ) -> None:
         """
         Purpose:    Reads Part A's data once, so a visit takes milliseconds.
         Input:      part, "val" or "test".
                     settings, VisitSettings.
+                    records, all pictures, from startup.read_images.
         Output:     None.
         Complexity: O(images) time, O(rows) memory.
         Hazards:    FileNotFoundError without the dataset folder.
         """
         table = schema.load_telemetry().table.set_index("row_id")
         rows = splits.split_telemetry(table.reset_index())
-        records = schema.build_image_index()
         images = splits.split_images(records)
         self.settings = settings
         self.scale = telemetry_attacks.sensor_scale(table.loc[list(rows.train)])

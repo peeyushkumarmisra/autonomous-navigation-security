@@ -16,6 +16,7 @@ from inspection.verdict import CLASS_OF_SUBCLASS, Status, Verdict
 from navigate.maps.grid_map import parse_unit
 from patrol_showcase.grade_visits import to_markdown
 from patrol_showcase.settings import read_section
+from patrol_showcase.startup import read_images
 from patrol_showcase.visit import ATTACKS, CLEAN, SWAP, Archive, VisitSettings, judge, tamper
 
 SECTION = read_section("inspector")
@@ -36,7 +37,7 @@ def archive():
     """Purpose: Part A's test data, read once."""
     if not config.DATA_DIR.is_dir() or not config.TELEMETRY_CSV.is_file():
         pytest.skip("the dataset folder isn't here")
-    return Archive("test", SETTINGS)
+    return Archive("test", SETTINGS, read_images())
 
 
 @pytest.mark.parametrize(

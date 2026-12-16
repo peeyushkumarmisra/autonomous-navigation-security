@@ -1,10 +1,11 @@
 /**
  * trickster_node.cpp
  * What:  Step C5. Sits between Gazebo and the robot and passes the wheel and gyro messages on.
- *        After a while it starts to fake one of the two.
+ *        Some time after the robot's first move it starts to fake one of the two.
  * Core:  none; the fakes come from sensor_fakes.cpp
  * Shell: TricksterNode
  */
+#include <geometry_msgs/msg/twist_stamped.hpp>
 #include <memory>
 #include <nav_msgs/msg/odometry.hpp>
 #include <optional>
@@ -36,6 +37,14 @@ class TricksterNode : public rclcpp::Node {
         const auto quality = rclcpp::SensorDataQoS();
         wheels_out_ = create_publisher<nav_msgs::msg::Odometry>("odom", rclcpp::QoS(10));
         gyro_out_ = create_publisher<sensor_msgs::msg::Imu>("imu", rclcpp::QoS(10));
+        // the clock starts with the first move, however long the detectors take to load
+        command_in_ = create_subscription<geometry_msgs::msg::TwistStamped>(
+            "cmd_vel", quality, [this](const geometry_msgs::msg::TwistStamped& message) {
+                const bool moves = message.twist.linear.x != 0 || message.twist.angular.z != 0;
+                if (!first_move_ && moves) {
+                    first_move_ = rclcpp::Time(message.header.stamp);
+                }
+            });
         wheels_in_ = create_subscription<nav_msgs::msg::Odometry>(
             "raw/odom", quality, [this](nav_msgs::msg::Odometry message) {
                 double& speed = message.twist.twist.linear.x;
@@ -69,14 +78,11 @@ class TricksterNode : public rclcpp::Node {
      * Hazards:    none.
      */
     double pass(const rclcpp::Time& stamp, double speed, bool drift, double growth) {
-        if (!first_) {
-            first_ = stamp;
-        }
-        const double since_s = (stamp - *first_).seconds() - starts_after_s_;
-        if (since_s < 0) {
+        if (!first_move_ || (stamp - *first_move_).seconds() < starts_after_s_) {
             frozen_ = speed;
             return speed;
         }
+        const double since_s = (stamp - *first_move_).seconds() - starts_after_s_;
         RCLCPP_WARN_ONCE(get_logger(), "ATTACK %s begins at %.1f s", name_.c_str(),
                          stamp.seconds());
         return fake_speed(drift, speed, frozen_, growth, since_s);
@@ -88,7 +94,8 @@ class TricksterNode : public rclcpp::Node {
     double wheel_growth_;
     double gyro_growth_;
     double frozen_{0.0};
-    std::optional<rclcpp::Time> first_;
+    std::optional<rclcpp::Time> first_move_;
+    rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr command_in_;
     rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr wheels_out_;
     rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr gyro_out_;
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr wheels_in_;

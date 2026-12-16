@@ -33,7 +33,7 @@ ament_target_dependencies(planner_node rclcpp rclcpp_action nav2_msgs nav_msgs g
 
 add_executable(trickster_node src/trickster_node.cpp)
 target_link_libraries(trickster_node patrol_sensors)
-ament_target_dependencies(trickster_node rclcpp nav_msgs sensor_msgs)
+ament_target_dependencies(trickster_node rclcpp nav_msgs sensor_msgs geometry_msgs)
 
 add_executable(monitor_node src/monitor_node.cpp)
 target_link_libraries(monitor_node patrol_sensors)

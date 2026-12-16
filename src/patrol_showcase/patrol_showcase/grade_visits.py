@@ -16,6 +16,7 @@ from core.config import RESULTS_DIR
 from inspection.verdict import Inspector
 from navigate.params import load_map_params
 from patrol_showcase.settings import read_section
+from patrol_showcase.startup import load_inspector, read_images
 from patrol_showcase.visit import ATTACKS, CLEAN, Archive, VisitSettings, judge, tamper
 
 REPORT_FILE = RESULTS_DIR / "c4_visits.md"
@@ -23,18 +24,19 @@ REPORT_FILE = RESULTS_DIR / "c4_visits.md"
 log = logging.getLogger(__name__)
 
 
-def grade(part: str, rounds: int, settings: VisitSettings, inspector: Inspector) -> pd.DataFrame:
+def grade(archive: Archive, part: str, rounds: int, inspector: Inspector) -> pd.DataFrame:
     """
     Purpose:    Visits every machine of the maps many times, honest and faked in every way.
-    Input:      part, "val" or "test".
+    Input:      archive, Archive.
+                part, "val" or "test", the part that archive holds.
                 rounds, int, visits per machine and attack.
-                settings, VisitSettings.
                 inspector, Inspector of Part A.
     Output:     DataFrame, one row per visit: attack, is_new, part_a and vote (True = suspicious).
     Complexity: O(machines * attacks * rounds) visits, about 50 ms each.
     Hazards:    none.
     """
-    archive, rng, rows = Archive(part, settings), np.random.default_rng(settings.seed), []
+    settings = archive.settings
+    rng, rows = np.random.default_rng(settings.seed), []
     for unit in load_map_params().roster:
         is_new = str(unit) in archive.new_units
         if part == "val" and is_new:
@@ -99,8 +101,12 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     section = read_section("inspector")
     rounds = section.pop("grade_rounds")
-    settings, inspector = VisitSettings(**section), Inspector.load()
-    tables = [grade(part, rounds, settings, inspector) for part in ("val", "test")]
+    settings, records = VisitSettings(**section), read_images()
+    inspector = load_inspector(records)
+    tables = [
+        grade(Archive(part, settings, records), part, rounds, inspector)
+        for part in ("val", "test")
+    ]
     REPORT_FILE.write_text(to_markdown(*tables), encoding="utf-8")
     log.info("%s\nsaved %s", REPORT_FILE.read_text(encoding="utf-8"), REPORT_FILE)
 
