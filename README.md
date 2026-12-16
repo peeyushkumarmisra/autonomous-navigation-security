@@ -1,6 +1,6 @@
 # Autonomous Navigation Security
 
-> **Status:** 🚧 Work in progress. Projects A and B are finished; Project C is next.
+> **Status:** 🚧 Work in progress. Projects A and B are finished; Project C runs and is being tested.
 
 **Goal:** An inspection robot that patrols a factory, checks every machine it reaches, and notices
 when a machine's sensor data or camera image has been tampered with.
@@ -39,14 +39,14 @@ everything else.
 
 **Project C: Showcase**
 
-- [ ] C1, C2: Gazebo world and Nav2
-- [ ] C3, C4: planner node and inspection node
-- [ ] C5: spoofed odometry and IMU detection
+- [x] C1, C2: Gazebo world and Nav2
+- [x] C3, C4: planner node and inspection node
+- [x] C5: spoofed odometry and IMU detection
 
 ## Tech stack
 
-Ubuntu 24.04 (Docker) · ROS 2 Jazzy · C++17 · Python 3.12 · PyTorch (CUDA 12.6) · scikit-learn ·
-OpenCV · Streamlit
+Ubuntu 24.04 (Docker) · ROS 2 Jazzy · Gazebo Harmonic · Nav2 · C++17 · Python 3.12 ·
+PyTorch (CUDA 12.6) · scikit-learn · OpenCV · Streamlit
 
 ## How to run
 
@@ -72,6 +72,18 @@ You need Docker Desktop, VS Code with the Dev Containers extension, and an NVIDI
 
    `python3 run_navigate.py --skip-deep` leaves out the neural planners and takes a few minutes. It
    replaces the earlier results.
+
+4. Build and start the showcase. It needs the models of Project A and the maps of Project B:
+
+   ```bash
+   colcon build --symlink-install
+   source install/setup.bash
+   ros2 launch patrol_showcase showcase.launch.py                       # an honest patrol
+   ros2 launch patrol_showcase showcase.launch.py attack:=gyro_drift    # someone fakes the gyro
+   ```
+
+   `map:=corridors_20_s0` picks another map, `gui:=false` runs without windows, and the other
+   attacks are `wheel_drift`, `wheel_freeze` and `gyro_freeze`.
 
 Inside the container, `dataset/` also appears as a read-only folder named `DATA`, which is the name
 the code looks for.
