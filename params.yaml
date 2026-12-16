@@ -13,6 +13,58 @@ tunable: # :ST:
         # can inspect them. DRN-A is a whole unseen unit: only two drone units have enough images
         roster:
             [AGV-E, AGV-G, ARM-M, ARM-O, CNC-F, CNC-M, DRN-A, DRN-D, PLC-E, PLC-F]
+    # --- Project B: rules of the game (navigate/world.py) ---
+    world:
+        step: -1.0 # any move that isn't a bump or a first visit
+        bump: -5.0 # walked into a wall and stayed put
+        asset: 50.0 # first visit to a machine, instead of step
+        exit_full: 500.0 # extra for leaving with every machine visited
+        exit_part: 100.0 # extra for leaving early, minus missed for each skipped machine
+        missed: 10.0 # the extra never goes below 0
+        steps_per_cell: 2.5 # time limit = this x all cells; 250 moves on 10x10, as in the legacy
+    # --- Project B: table learners (navigate/planners/tabular.py), same numbers as the legacy ---
+    tabular:
+        episodes: 5000
+        learning_rate: 0.1
+        discount: 0.95 # what a reward is worth one move later
+        explore_start: 1.0 # share of random moves in the first episode
+        explore_end: 0.01
+        explore_decay: 0.999 # per episode
+    # --- Project B: neural learners (navigate/planners/deep.py) ---
+    deep:
+        moves_per_cell: 4000 # practice; more than the tables get: 0.4, 0.9 and 1.6 million moves
+        players: 16 # episodes played side by side
+        hidden: [256, 128] # neurons per hidden layer
+        learning_rate: 0.0005
+        discount: 0.95 # same as the tables
+        explore_start: 1.0
+        explore_end: 0.05
+        explore_share: 0.5 # part of the practice in which random moves fade out
+        memory: 100000 # moves kept to learn from
+        warm_up: 2000 # moves collected before learning starts
+        batch: 128
+        copy_every: 500 # rounds between copies to the target network
+        reward_scale: 0.01 # keeps the network's numbers near 1
+        max_grad: 10.0
+        device: cpu # cpu or cuda; the networks are small, and cpu runs several at once
+    # --- Project B: the comparison (navigate/compare.py) ---
+    compare:
+        table_repeats: 4 # trainings per map with different random choices
+        deep_map_seeds: [0, 1] # maps for the slow neural learners, out of maps: seeds
+        unseen_seeds: [100, 101, 102, 103, 104] # maps no planner has practised on
+        settle_window: 100 # episodes per point of the learning curve
+        settle_band: 0.05 # settled = stays within 5% of where it ends
+        breaks_below: 0.8 # a planner breaks when it earns less than 80% of the best score
+        workers: 4 # trainings at the same time; about 0.5 GB of memory each
+    # --- Project B: one change at a time, table learners on 10x10 corridors (navigate/knobs.py) ---
+    knobs:
+        as planned: {}
+        four times the practice: {tabular: {episodes: 20000, explore_decay: 0.99975}}
+        looks further ahead: {tabular: {discount: 0.99}}
+        no random moves at the end: {tabular: {explore_end: 0.0}}
+        random moves stay at 10%: {tabular: {explore_end: 0.1}}
+        double prize for a full visit: {world: {exit_full: 1000.0}}
+        bumps cost the same as a step: {world: {bump: -1.0}}
 # do not touch: physical constants, link lengths, sensor specs
 fixed: # :ST:
     # --- Project B: maps (navigate/maps/) ---
@@ -26,5 +78,12 @@ fixed: # :ST:
         preview_dpi: 130
         preview_inches: 2.4 # per map in PLOTS/b1_maps.png
         preview_line_pt: 0.3
+    # --- Project B: charts (navigate/plots.py) ---
+    charts:
+        dpi: 130
+        panel_inches: 3.4 # one map or one small chart
+        row_inches: 0.5 # one row of a table-like chart
+        line_pt: 2.0
+        size_shown: 20 # the map size whose routes are drawn
 # --- Project additions ---
 # Project A is frozen and keeps its numbers in core/config.py and inspection/settings.py.
