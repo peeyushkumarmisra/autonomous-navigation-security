@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- world_template.sdf: everything in the world that doesn't depend on the map; world.py fills it. -->
+<sdf version="1.10">
+    <world name="{name}">
+        <!-- Time -->
+        <physics name="steady" type="ignored">
+            <max_step_size>{step}</max_step_size>
+            <real_time_factor>1.0</real_time_factor>
+        </physics>
+
+        <!-- Systems: Gazebo Harmonic only simulates what is listed here -->
+        <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+        <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+        <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+        <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+        <!-- the laser scanner is drawn like a camera, so it needs a render engine -->
+        <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+            <render_engine>ogre2</render_engine>
+        </plugin>
+
+        <!-- Light -->
+        <light name="sun" type="directional">
+            <pose>0 0 10 0 0 0</pose>
+            <diffuse>0.9 0.9 0.9 1</diffuse>
+            <direction>-0.4 0.3 -0.9</direction>
+        </light>
+
+        <!-- Floor -->
+        <model name="floor">
+            <static>true</static>
+            <link name="link">
+                <collision name="hull">
+                    <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+                </collision>
+                <visual name="paint">
+                    <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+                    <material><ambient>0.9 0.9 0.88 1</ambient><diffuse>0.9 0.9 0.88 1</diffuse></material>
+                </visual>
+            </link>
+        </model>
+
+        <!-- Walls -->
+        <model name="walls">
+            <static>true</static>
+            <link name="link">
+{walls}
+            </link>
+        </model>
+
+        <!-- Machines, on top of the walls -->
+{machines}
+    </world>
+</sdf>

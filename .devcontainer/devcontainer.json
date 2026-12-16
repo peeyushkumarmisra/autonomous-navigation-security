@@ -35,7 +35,20 @@
     "initializeCommand": "docker build -t autonomous-navigation-security -f .devcontainer/Dockerfile . || docker image inspect --format BUILD_FAILED_using_last_good_image autonomous-navigation-security", // :SP:
     "image": "autonomous-navigation-security", // :SP:
     // the container's name in Docker Desktop, and the GTX 1650 for PyTorch
-    "runArgs": ["--name", "Patrol", "--gpus=all"], // :SP:
+    "runArgs": [ // :SP:
+        "--name", "Patrol", "--gpus=all", // :SP:
+        // ROS 2 nodes pass big messages, such as maps, through shared memory; Docker allows 64 MB
+        "--shm-size=512m", // :SP:
+        // Gazebo and RViz draw their windows on Windows through WSLg
+        "-v", "/run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix" // :SP:
+    ], // :SP:
+    "containerEnv": { // :SP:
+        "DISPLAY": ":0", // :SP:
+        // the container can't share image memory with the screen; without this, windows stay empty
+        "QT_X11_NO_MITSHM": "1", // :SP:
+        // lets the ROS 2 nodes in src/ import core, inspection and navigate
+        "PYTHONPATH": "${containerWorkspaceFolder}" // :SP:
+    }, // :SP:
     // the frozen code looks for DATA: show it dataset/ under that name, read-only
     "mounts": ["source=${localWorkspaceFolder}/dataset,target=${containerWorkspaceFolder}/DATA,type=bind,readonly"] // :SP:
 }

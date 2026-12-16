@@ -65,6 +65,42 @@ tunable: # :ST:
         random moves stay at 10%: {tabular: {explore_end: 0.1}}
         double prize for a full visit: {world: {exit_full: 1000.0}}
         bumps cost the same as a step: {world: {bump: -1.0}}
+    # --- Project C: the Gazebo world (src/patrol_showcase/) ---
+    simulator:
+        map_name: corridors_10_s0 # a file in MAPS/, without its ending
+        physics_step_s: 0.003 # bigger runs faster, but wheels and walls get less exact
+        wall_height_m: 0.4 # the laser sits at 0.18 m
+        machine_height_m: 0.5 # machines stand on top of the walls
+        machine_share: 0.7 # width of a machine, as a share of its cell
+        spawn_height_m: 0.01 # the robot drops this far when it appears
+    # --- Project C: visits to the machines (src/patrol_showcase/) ---
+    inspector:
+        frames_per_visit: 8
+        readings_per_visit: 10
+        # one more than the most that honest machines showed in 108 visits with validation data
+        odd_frames: 3
+        odd_readings: 2
+        attack_share: 0.3 # how often the trickster fakes a visit
+        seed: 0 # another seed, another patrol
+        grade_rounds: 12 # visits per machine and attack in grade_visits.py
+    # --- Project C: the patrol planner (src/patrol_drive/) ---
+    planner:
+        retry_s: 1.0 # pause between two looks whether Nav2 is ready
+    # --- Project C: faked wheels and gyro, and the monitor (src/patrol_drive/) ---
+    trickster:
+        starts_after_s: 90.0 # honest until then, long enough for the first machines
+        wheel_growth: 0.005 # a wheel drift grows by this much every second, m/s per s
+        gyro_growth: 0.01 # a gyro drift, rad/s per s
+    monitor:
+        lag_s: 0.1 # how long the motors need to follow a command
+        settle_s: 0.5 # how long the robot slides on after a turn
+        memory_s: 3.0 # shorter is quicker, longer is calmer
+        wheel_still: 0.01 # m/s that a standing robot's wheels may report
+        wheel_slack: 0.1 # plus this share of the commanded speed
+        wheel_limit: 1.0 # the highest honest score so far is 0.41
+        gyro_still: 0.02 # rad/s
+        gyro_slack: 0.5 # larger, because the robot slips in turns
+        gyro_limit: 1.0 # the highest honest score so far is 0.70; at 1.5, frozen gyros slip through
 # do not touch: physical constants, link lengths, sensor specs
 fixed: # :ST:
     # --- Project B: maps (navigate/maps/) ---

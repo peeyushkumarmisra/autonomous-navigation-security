@@ -25,15 +25,17 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "PLR2004"] # :ST:
 [tool.ruff.lint.isort] # :ST:
 # matches Black's compact mode when sorting imports
 split-on-trailing-comma = false # :ST:
+# the ROS 2 package lives in src/, where Ruff doesn't look for our own code
+known-first-party = ["patrol_showcase"] # :SP:
 
 [tool.pytest.ini_options] # :ST:
 # each test sits next to the file it tests (the template's default is "tests")
 testpaths = [ # :SP:
-    "core", "inspection", "navigate", "dashboard", # :SP:
+    "core", "inspection", "navigate", "dashboard", "src/patrol_showcase", # :SP:
     "test_run_inspect.py", "test_run_navigate.py" # :SP:
 ] # :SP:
 # tag GPU-only tests with @pytest.mark.gpu; CI on GitHub has no GPU and skips them
 markers = ["gpu: needs the GTX 1650"] # :ST:
 # --- Project additions ---
-# lets tests "import core" and "import inspection" from the project root
-pythonpath = ["."] # :SP:
+# lets tests import the project's own packages without installing them
+pythonpath = [".", "src/patrol_showcase"] # :SP:
