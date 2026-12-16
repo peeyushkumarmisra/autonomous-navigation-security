@@ -1,6 +1,6 @@
 # Autonomous Navigation Security
 
-> **Status:** 🚧 Work in progress. Projects A and B are finished; Project C runs and is being tested.
+> **Status:** Projects A, B and C are finished.
 
 **Goal:** An inspection robot that patrols a factory, checks every machine it reaches, and notices
 when a machine's sensor data or camera image has been tampered with.
