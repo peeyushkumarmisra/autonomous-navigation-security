@@ -58,9 +58,11 @@ class PlannerNode : public rclcpp::Node {
 
   private:
     /**
-     * Purpose:    Nav2 and the inspection node need seconds to start, so this looks again and
-     * again. Input:      none. Output:     none. Starts the patrol once. Complexity: O(1) time,
-     * O(1) memory. Hazards:    none.
+     * Purpose:    Nav2 and the inspection node need seconds to start, so this keeps looking.
+     * Input:      none.
+     * Output:     none. Starts the patrol once.
+     * Complexity: O(1) time, O(1) memory.
+     * Hazards:    none.
      */
     void start_when_ready() {
         if (!drive_->action_server_is_ready() || !inspect_->service_is_ready()) {

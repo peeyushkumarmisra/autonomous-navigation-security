@@ -22,9 +22,11 @@ class MonitorNode : public rclcpp::Node {
   public:
     /**
      * Purpose:    Connects the topics.
-     * Input:      ROS parameters log_file (path), lag_s, settle_s, memory_s, and still, slack and
-     * limit for "wheel" and "gyro". Output:     none. Complexity: O(1) time, O(1) memory. Hazards:
-     * std::invalid_argument on a bad number in params.yaml.
+     * Input:      ROS parameters log_file (path), lag_s, settle_s and memory_s.
+     *             still, slack and limit, once for "wheel" and once for "gyro".
+     * Output:     none.
+     * Complexity: O(1) time, O(1) memory.
+     * Hazards:    std::invalid_argument on a bad number in params.yaml.
      */
     MonitorNode()
         : Node("monitor_node"),

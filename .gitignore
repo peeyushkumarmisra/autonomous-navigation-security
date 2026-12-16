@@ -33,10 +33,6 @@ wandb/
 # :ST: private notes: step log, never pushed
 .private/
 
-# :ST: coding agents: personal settings stay on this machine
-.claude/settings.local.json
-CLAUDE.local.md
-
 # :ST: OS and editor junk
 .DS_Store
 Thumbs.db
