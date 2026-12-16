@@ -1,6 +1,6 @@
 # Autonomous Navigation Security
 
-> **Status:** 🚧 Work in progress. Project A is finished; Project B is next.
+> **Status:** 🚧 Work in progress. Projects A and B are finished; Project C is next.
 
 **Goal:** An inspection robot that patrols a factory, checks every machine it reaches, and notices
 when a machine's sensor data or camera image has been tampered with.
@@ -33,9 +33,9 @@ everything else.
 **Project B: Navigate**
 
 - [x] B1: map generator
-- [ ] B2, B3: C++ grid, A* and Dijkstra
-- [ ] B4, B5: Q-learning and SARSA, then their deep versions
-- [ ] B6, B7: comparison and results viewer
+- [x] B2, B3: rules of the game, A* and Dijkstra
+- [x] B4, B5: Q-learning and SARSA, then their deep versions
+- [x] B6, B7: comparison and results viewer
 
 **Project C: Showcase**
 
@@ -46,7 +46,7 @@ everything else.
 ## Tech stack
 
 Ubuntu 24.04 (Docker) · ROS 2 Jazzy · C++17 · Python 3.12 · PyTorch (CUDA 12.6) · scikit-learn ·
-OpenCV
+OpenCV · Streamlit
 
 ## How to run
 
@@ -66,8 +66,12 @@ You need Docker Desktop, VS Code with the Dev Containers extension, and an NVIDI
    ```bash
    pytest -q                 # run every test
    python3 run_inspect.py    # run all of Project A; writes MODELS/, PLOTS/ and RESULTS/
-   python3 -m navigate.maps.build    # build Project B's maps; writes MAPS/ and PLOTS/b1_maps.png
+   python3 run_navigate.py   # run all of Project B (about an hour); also writes MAPS/
+   python3 -m streamlit run dashboard/app.py    # look at the results in a browser
    ```
+
+   `python3 run_navigate.py --skip-deep` leaves out the neural planners and takes a few minutes. It
+   replaces the earlier results.
 
 Inside the container, `dataset/` also appears as a read-only folder named `DATA`, which is the name
 the code looks for.

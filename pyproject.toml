@@ -28,7 +28,10 @@ split-on-trailing-comma = false # :ST:
 
 [tool.pytest.ini_options] # :ST:
 # each test sits next to the file it tests (the template's default is "tests")
-testpaths = ["core", "inspection", "navigate", "test_run_inspect.py"] # :SP:
+testpaths = [ # :SP:
+    "core", "inspection", "navigate", "dashboard", # :SP:
+    "test_run_inspect.py", "test_run_navigate.py" # :SP:
+] # :SP:
 # tag GPU-only tests with @pytest.mark.gpu; CI on GitHub has no GPU and skips them
 markers = ["gpu: needs the GTX 1650"] # :ST:
 # --- Project additions ---

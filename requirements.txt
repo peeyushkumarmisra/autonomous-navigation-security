@@ -23,6 +23,10 @@ imageio==2.36.0 # :SP:
 torch==2.8.0+cu126 # :SP:
 # charts in PLOTS/
 matplotlib==3.9.2 # :SP:
+# params.yaml and the map files (navigate/)
+PyYAML==6.0.5 # :SP:
+# results viewer (dashboard/)
+streamlit==1.68.0 # :SP:
 # data_eda.ipynb only: interactive charts, their PNG copies, the notebook kernel
 plotly==5.24.1 # :SP:
 kaleido==0.2.1 # :SP:

@@ -1,0 +1,9 @@
+# config.toml: lets the results viewer start inside the container without asking questions.
+# --- Baseline ---
+# --- Project additions ---
+[server] # :SP:
+# the container has no browser; VS Code offers the link instead
+headless = true # :SP:
+
+[browser] # :SP:
+gatherUsageStats = false # :SP:
