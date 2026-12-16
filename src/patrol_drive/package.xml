@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- package.xml: the C++ nodes that drive the patrol and watch the navigation sensors. -->
+<package format="3">
+    <name>patrol_drive</name>
+    <version>1.0.0</version>
+    <description>Patrol planner, sensor trickster and navigation monitor</description>
+    <maintainer email="im.pkm29@gmail.com">Piyush Mishra</maintainer>
+    <license>MIT</license>
+
+    <buildtool_depend>ament_cmake</buildtool_depend>
+
+    <!-- ROS -->
+    <depend>rclcpp</depend>
+    <depend>rclcpp_action</depend>
+    <depend>patrol_interfaces</depend>
+    <depend>nav2_msgs</depend>
+    <depend>nav_msgs</depend>
+    <depend>geometry_msgs</depend>
+    <depend>sensor_msgs</depend>
+    <depend>std_msgs</depend>
+    <!-- Plain C++ -->
+    <depend>yaml-cpp</depend>
+
+    <test_depend>ament_cmake_gtest</test_depend>
+
+    <export>
+        <build_type>ament_cmake</build_type>
+    </export>
+</package>

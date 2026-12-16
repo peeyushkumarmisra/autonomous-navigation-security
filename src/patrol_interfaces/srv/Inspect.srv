@@ -1,0 +1,5 @@
+# Inspect.srv: the robot stands at a machine and asks whether it can be trusted.
+string unit        # the machine in the map file, such as CNC-F
+---
+bool trusted
+string[] reasons   # why not; empty when trusted
