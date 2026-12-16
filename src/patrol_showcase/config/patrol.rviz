@@ -1,0 +1,68 @@
+# patrol.rviz: what RViz shows: the map, the robot and its laser, the route, and every verdict.
+Panels:
+    - Class: rviz_common/Displays
+      Name: Displays
+Visualization Manager:
+    Class: ""
+    Global Options:
+        Background Color: 48; 48; 48
+        Fixed Frame: map
+        Frame Rate: 30
+    Displays:
+        # --- The map, and what Nav2 adds to it ---
+        - Class: rviz_default_plugins/Map
+          Name: Map
+          Enabled: true
+          Topic: {Value: /map, Durability Policy: Transient Local}
+        - Class: rviz_default_plugins/Map
+          Name: Too close to a wall
+          Enabled: true
+          Alpha: 0.3
+          Color Scheme: costmap
+          Topic: {Value: /global_costmap/costmap, Durability Policy: Transient Local}
+        # --- The robot ---
+        - Class: rviz_default_plugins/RobotModel
+          Name: Robot
+          Enabled: true
+          Description Topic: {Value: /robot_description, Durability Policy: Transient Local}
+        - Class: rviz_default_plugins/LaserScan
+          Name: Laser
+          Enabled: true
+          Size (m): 0.04
+          Style: Flat Squares
+          Color Transformer: FlatColor
+          Color: 255; 60; 60
+          Topic: {Value: /scan, Reliability Policy: Best Effort}
+        # --- Where it goes ---
+        - Class: rviz_default_plugins/Path
+          Name: Path to the next stop
+          Enabled: true
+          Line Style: Billboards
+          Line Width: 0.05
+          Color: 37; 125; 224
+          Topic: {Value: /plan}
+        - Class: rviz_default_plugins/Path
+          Name: Order of the machines
+          Enabled: true
+          Color: 244; 114; 48
+          Topic: {Value: /patrol_route, Durability Policy: Transient Local}
+        # --- What it finds: grey = not visited, green = trusted, red = suspicious ---
+        - Class: rviz_default_plugins/MarkerArray
+          Name: Machines
+          Enabled: true
+          Topic: {Value: /machines, Durability Policy: Transient Local}
+        - Class: rviz_default_plugins/Image
+          Name: What the camera saw
+          Enabled: true
+          Topic: {Value: /machine_camera, Durability Policy: Transient Local}
+    Tools:
+        - Class: rviz_default_plugins/MoveCamera
+    Views:
+        Current:
+            Class: rviz_default_plugins/TopDownOrtho
+            Scale: 70
+            X: 5
+            Y: 5
+Window Geometry:
+    Height: 900
+    Width: 1400

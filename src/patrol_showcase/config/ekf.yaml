@@ -1,0 +1,22 @@
+# ekf.yaml: robot_localization joins wheels and gyro into one estimate of the robot's movement.
+# The wheels slip when the robot turns on the spot: up to 20 degrees of heading error per turn.
+ekf_filter_node:
+    ros__parameters:
+        frequency: 30.0
+        two_d_mode: true
+        publish_tf: true # odom -> base_footprint, the only source Nav2 gets
+        odom_frame: odom
+        base_link_frame: base_footprint
+        world_frame: odom
+        # --- What each sensor is trusted with ---
+        # order: x y z, roll pitch yaw, and the speeds of these six, then the accelerations
+        odom0: odom
+        odom0_config: [
+            false, false, false, false, false, false,
+            true, true, false, false, false, false, # wheels: how fast it drives
+            false, false, false]
+        imu0: imu
+        imu0_config: [
+            false, false, false, false, false, false,
+            false, false, false, false, false, true, # gyro: how fast it turns
+            false, false, false]

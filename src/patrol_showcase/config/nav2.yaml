@@ -1,0 +1,144 @@
+# nav2.yaml: Nav2's settings for a TurtleBot3 Burger in corridors 1 m wide.
+# Nav2 reads its own format, so these numbers can't live in params.yaml. nav.launch.py adds the
+# map, the start position and the simulation clock.
+
+# --- Where am I? (AMCL compares the laser with the map) ---
+amcl:
+    ros__parameters:
+        base_frame_id: base_footprint
+        laser_model_type: likelihood_field
+        laser_max_range: 3.5 # what the Burger's laser can see
+        max_beams: 60
+        min_particles: 300
+        max_particles: 1500
+        # the simulated wheels hardly slip, so the guesses can stay close together
+        alpha1: 0.1
+        alpha2: 0.1
+        alpha3: 0.1
+        alpha4: 0.1
+        update_min_d: 0.1 # metres between two corrections
+        update_min_a: 0.1 # radians between two corrections
+        transform_tolerance: 0.5
+        set_initial_pose: true
+
+# --- Which way? (the shortest path on the map, again and again while driving) ---
+planner_server:
+    ros__parameters:
+        planner_plugins: [GridBased]
+        GridBased:
+            plugin: nav2_navfn_planner::NavfnPlanner
+            use_astar: false # Dijkstra; in its A* mode this planner sometimes finds no path at all
+            allow_unknown: false # never leave the map through the entry or the exit
+            tolerance: 0.2
+
+global_costmap:
+    global_costmap:
+        ros__parameters:
+            robot_radius: 0.12 # the real one is 0.105
+            resolution: 0.05
+            update_frequency: 2.0
+            publish_frequency: 1.0
+            plugins: [static_layer, obstacle_layer, inflation_layer]
+            static_layer:
+                plugin: nav2_costmap_2d::StaticLayer
+                map_subscribe_transient_local: true
+            obstacle_layer:
+                plugin: nav2_costmap_2d::ObstacleLayer
+                observation_sources: scan
+                scan:
+                    topic: /scan
+                    data_type: LaserScan
+                    obstacle_max_range: 2.5
+                    raytrace_max_range: 3.0
+            # wide enough to push the route to the middle of a corridor
+            inflation_layer:
+                plugin: nav2_costmap_2d::InflationLayer
+                inflation_radius: 0.5
+                cost_scaling_factor: 4.0
+
+# --- Follow the route ---
+local_costmap:
+    local_costmap:
+        ros__parameters:
+            global_frame: odom
+            rolling_window: true
+            width: 3
+            height: 3
+            resolution: 0.05
+            robot_radius: 0.12
+            update_frequency: 5.0
+            publish_frequency: 2.0
+            plugins: [obstacle_layer, inflation_layer]
+            obstacle_layer:
+                plugin: nav2_costmap_2d::ObstacleLayer
+                observation_sources: scan
+                scan:
+                    topic: /scan
+                    data_type: LaserScan
+                    obstacle_max_range: 2.5
+                    raytrace_max_range: 3.0
+            inflation_layer:
+                plugin: nav2_costmap_2d::InflationLayer
+                inflation_radius: 0.5
+                cost_scaling_factor: 4.0
+
+controller_server:
+    ros__parameters:
+        controller_frequency: 10.0
+        enable_stamped_cmd_vel: true # the TurtleBot3 bridge wants speeds with a time stamp
+        progress_checker_plugins: [progress_checker]
+        progress_checker:
+            plugin: nav2_controller::PoseProgressChecker # turning on the spot counts as progress
+            required_movement_radius: 0.2
+            required_movement_angle: 0.3
+            movement_time_allowance: 15.0
+        goal_checker_plugins: [goal_checker]
+        goal_checker:
+            plugin: nav2_controller::SimpleGoalChecker
+            xy_goal_tolerance: 0.15
+            yaw_goal_tolerance: 6.3 # any direction is fine, so it doesn't turn at the goal
+        controller_plugins: [FollowPath]
+        FollowPath:
+            plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+            desired_linear_vel: 0.2 # the Burger's top speed is 0.22 m/s
+            lookahead_dist: 0.35
+            use_velocity_scaled_lookahead_dist: false
+            use_rotate_to_heading: true
+            rotate_to_heading_min_angle: 0.6
+            rotate_to_heading_angular_vel: 1.0
+            max_angular_accel: 2.0
+            use_collision_detection: true
+            transform_tolerance: 0.3
+
+# --- When it gets stuck: turn, back up or wait, then try again ---
+behavior_server:
+    ros__parameters:
+        enable_stamped_cmd_vel: true
+        behavior_plugins: [spin, backup, wait]
+        spin:
+            plugin: nav2_behaviors::Spin
+        backup:
+            plugin: nav2_behaviors::BackUp
+        wait:
+            plugin: nav2_behaviors::Wait
+        local_frame: odom
+        global_frame: map
+        robot_base_frame: base_link
+        local_costmap_topic: local_costmap/costmap_raw
+        local_footprint_topic: local_costmap/published_footprint
+        global_costmap_topic: global_costmap/costmap_raw
+        global_footprint_topic: global_costmap/published_footprint
+        max_rotational_vel: 1.0
+        min_rotational_vel: 0.4
+        rotational_acc_lim: 2.0
+
+# --- Puts the parts together for each goal ---
+bt_navigator:
+    ros__parameters:
+        global_frame: map
+        robot_base_frame: base_link
+        odom_topic: /odom
+        navigators: [navigate_to_pose]
+        navigate_to_pose:
+            plugin: nav2_bt_navigator::NavigateToPoseNavigator
+        error_code_names: [compute_path_error_code, follow_path_error_code]
